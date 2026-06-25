@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fruit AI – Detection &amp; Description</title>
+  <meta name="description" content="AI-powered fruit detection and natural-language description using YOLO11 and Qwen2.5-VL. Upload a photo and get instant fruit counts and analysis." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/frontend/style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════════════ -->
+<header class="header" id="header">
+  <div class="header__inner">
+    <div class="logo">
+      <span class="logo__icon" aria-hidden="true">🍎</span>
+      <span class="logo__text">Fruit<strong>AI</strong></span>
+    </div>
+
+    <nav class="header__nav" aria-label="Primary navigation">
+      <button id="btn-theme-toggle" class="icon-btn" aria-label="Toggle dark/light mode" title="Toggle theme">
+        <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+
+      <button id="btn-history" class="icon-btn" aria-label="View analysis history" title="History">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════════ -->
+<section class="hero" aria-label="Application hero">
+  <div class="hero__particles" aria-hidden="true" id="particles-container"></div>
+  <div class="hero__content">
+    <h1 class="hero__title">
+      <span class="gradient-text">AI-Powered</span><br />
+      Fruit Detection
+    </h1>
+    <p class="hero__subtitle">
+      Upload any fruit image and get instant detection counts from
+      <strong>YOLO11</strong> + a rich description from
+      <strong>Qwen2.5-VL</strong>.
+    </p>
+
+    <div class="hero__badges" aria-label="Model badges">
+      <span class="badge badge--yolo">YOLO11</span>
+      <span class="badge badge--qwen">Qwen2.5-VL-3B</span>
+      <span class="badge badge--gpu">GPU Accelerated</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════════════════ -->
+<main class="main" id="main-content">
+  <div class="container">
+
+    <!-- ─── UPLOAD CARD ─────────────────────────────── -->
+    <section class="card upload-card" aria-labelledby="upload-heading">
+      <div class="card__header">
+        <h2 id="upload-heading" class="card__title">
+          <span class="card__icon" aria-hidden="true">📤</span>
+          Upload Image
+        </h2>
+        <p class="card__subtitle">Drag & drop or click to browse</p>
+      </div>
+
+      <div
+        id="drop-zone"
+        class="drop-zone"
+        role="button"
+        tabindex="0"
+        aria-label="Image upload drop zone"
+        aria-describedby="upload-hint"
+      >
+        <input
+          type="file"
+          id="file-input"
+          name="image"
+          accept="image/jpeg,image/png,image/webp,image/bmp,image/tiff"
+          hidden
+          aria-label="Choose image file"
+        />
+
+        <div class="drop-zone__content" id="drop-zone-content">
+          <div class="drop-zone__icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+          </div>
+          <p class="drop-zone__label">Drop your image here</p>
+          <p class="drop-zone__sublabel" id="upload-hint">JPG, PNG, WebP, BMP up to 20 MB</p>
+          <button type="button" class="btn btn--primary btn--sm" id="btn-browse" aria-controls="file-input">
+            Choose File
+          </button>
+        </div>
+      </div>
+
+      <!-- Webcam toggle -->
+      <div class="upload-extras">
+        <button id="btn-webcam" class="btn btn--ghost btn--sm" type="button">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+          Use Webcam
+        </button>
+      </div>
+
+      <!-- Webcam panel -->
+      <div id="webcam-panel" class="webcam-panel" hidden>
+        <video id="webcam-video" autoplay playsinline class="webcam-video"></video>
+        <div class="webcam-controls">
+          <button id="btn-capture" class="btn btn--primary">📷 Capture</button>
+          <button id="btn-webcam-close" class="btn btn--ghost btn--sm">Close</button>
+        </div>
+        <canvas id="webcam-canvas" hidden></canvas>
+      </div>
+
+      <!-- Analyse button -->
+      <div class="upload-actions">
+        <button
+          id="btn-analyse"
+          class="btn btn--primary btn--lg btn--full"
+          type="button"
+          disabled
+          aria-disabled="true"
+        >
+          <span id="btn-analyse-text">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Analyse Image
+          </span>
+          <span id="btn-analyse-loading" hidden aria-live="polite">
+            <span class="spinner spinner--sm" aria-hidden="true"></span>
+            Analysing…
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ─── PREVIEW CARD ─────────────────────────────── -->
+    <section id="preview-section" class="card preview-card" hidden aria-labelledby="preview-heading">
+      <div class="card__header">
+        <h2 id="preview-heading" class="card__title">
+          <span class="card__icon" aria-hidden="true">🖼️</span>
+          Image Preview
+        </h2>
+        <div class="preview-tabs" role="tablist" aria-label="Image view">
+          <button class="tab active" role="tab" aria-selected="true" data-tab="original" id="tab-original" aria-controls="panel-original">Original</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="annotated" id="tab-annotated" aria-controls="panel-annotated" disabled>Annotated</button>
+        </div>
+      </div>
+
+      <div class="preview-panels">
+        <div class="preview-panel active" id="panel-original" role="tabpanel" aria-labelledby="tab-original">
+          <img id="preview-img" class="preview-img" src="" alt="Uploaded fruit image preview" />
+        </div>
+        <div class="preview-panel" id="panel-annotated" role="tabpanel" aria-labelledby="tab-annotated" hidden>
+          <img id="annotated-img" class="preview-img" src="" alt="Annotated image with bounding boxes" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── LOADING OVERLAY ──────────────────────────── -->
+    <div id="loading-overlay" class="loading-overlay" hidden role="status" aria-live="polite">
+      <div class="loading-card">
+        <div class="loading-spinner-ring" aria-hidden="true">
+          <div></div><div></div><div></div><div></div>
+        </div>
+        <h3 class="loading-title">Analysing your image…</h3>
+        <div class="loading-steps" aria-label="Analysis progress">
+          <div class="loading-step active" id="step-yolo">
+            <span class="step-dot" aria-hidden="true"></span>
+            <span>YOLO11 detecting fruits</span>
+          </div>
+          <div class="loading-step" id="step-qwen">
+            <span class="step-dot" aria-hidden="true"></span>
+            <span>Qwen2.5-VL describing image</span>
+          </div>
+          <div class="loading-step" id="step-merge">
+            <span class="step-dot" aria-hidden="true"></span>
+            <span>Merging results</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── ERROR BANNER ─────────────────────────────── -->
+    <div id="error-banner" class="error-banner" hidden role="alert" aria-live="assertive">
+      <span class="error-icon" aria-hidden="true">⚠️</span>
+      <span id="error-message"></span>
+      <button id="btn-error-dismiss" class="icon-btn" aria-label="Dismiss error">✕</button>
+    </div>
+
+    <!-- ─── RESULTS SECTION ──────────────────────────── -->
+    <section id="results-section" class="results-grid" hidden aria-label="Analysis results">
+
+      <!-- Fruit counts card -->
+      <div class="card counts-card" aria-labelledby="counts-heading">
+        <div class="card__header">
+          <h2 id="counts-heading" class="card__title">
+            <span class="card__icon" aria-hidden="true">🍑</span>
+            Detected Fruits
+          </h2>
+          <span class="badge badge--count" id="total-badge" aria-label="Total fruits detected"></span>
+        </div>
+
+        <div id="counts-container" class="counts-list" role="list" aria-label="Fruit counts list">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Pie chart canvas -->
+        <div class="chart-wrapper" aria-hidden="true">
+          <canvas id="chart-canvas" width="260" height="260"></canvas>
+        </div>
+      </div>
+
+      <!-- Description card -->
+      <div class="card description-card" aria-labelledby="desc-heading">
+        <div class="card__header">
+          <h2 id="desc-heading" class="card__title">
+            <span class="card__icon" aria-hidden="true">💬</span>
+            Image Description
+          </h2>
+          <span class="badge badge--qwen" aria-label="Powered by Qwen">Qwen2.5-VL</span>
+        </div>
+
+        <p id="description-text" class="description-text" aria-live="polite"></p>
+
+        <!-- Individual detections table -->
+        <details class="detections-details">
+          <summary class="detections-summary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            Show raw detections
+          </summary>
+          <div class="table-wrapper">
+            <table id="detections-table" class="detections-table" aria-label="Raw YOLO detections">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Class</th>
+                  <th scope="col">Confidence</th>
+                  <th scope="col">Bounding Box</th>
+                </tr>
+              </thead>
+              <tbody id="detections-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+
+        <!-- Download button -->
+        <div class="description-actions">
+          <button id="btn-download" class="btn btn--outline btn--sm" type="button" aria-label="Download results as JSON">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download JSON
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ─── HISTORY PANEL ────────────────────────────── -->
+    <aside id="history-panel" class="history-panel" hidden aria-labelledby="history-heading">
+      <div class="card">
+        <div class="card__header">
+          <h2 id="history-heading" class="card__title">
+            <span class="card__icon" aria-hidden="true">🕑</span>
+            Analysis History
+          </h2>
+          <button id="btn-clear-history" class="btn btn--ghost btn--sm" type="button">Clear All</button>
+        </div>
+        <div id="history-list" class="history-list" role="list" aria-label="Previous analyses">
+          <p class="empty-state">No analyses yet. Upload an image to get started!</p>
+        </div>
+      </div>
+    </aside>
+
+  </div><!-- .container -->
+</main>
+
+<!-- ═══════════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════════ -->
+<footer class="footer" role="contentinfo">
+  <p>
+    Built with <strong>FastAPI</strong> · <strong>YOLO11</strong> · <strong>Qwen2.5-VL</strong>
+    &nbsp;|&nbsp;
+    <a href="/docs" target="_blank" rel="noopener">API Docs</a>
+  </p>
+</footer>
+
+<script src="/frontend/script.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.env
+.venv/
+venv/
+env/
+
+# Model weights (downloaded automatically)
+*.pt
+*.pth
+*.onnx
+*.bin
+
+# Uploads (user data)
+uploads/*
+!uploads/.gitkeep
+
+# Static generated files
+static/*
+!static/.gitkeep
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
